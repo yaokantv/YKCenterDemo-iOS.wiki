@@ -1,15 +1,16 @@
 ## SDK概述
 [SDK概述](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/SDK%E6%A6%82%E8%BF%B0)
 ## SDK流程详解
-1.[SDK初始化](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3)
+1.[SDK初始化](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3#1-sdk%E5%88%9D%E5%A7%8B%E5%8C%96)
 
-2.[用户管理](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3)
+2.[用户管理](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3#2-%E7%94%A8%E6%88%B7%E7%AE%A1%E7%90%86)
 
-4.[遥控中心管理](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3)
+4.[遥控中心管理](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3#3-%E9%81%A5%E6%8E%A7%E4%B8%AD%E5%BF%83%E8%AE%BE%E5%A4%87%E7%AE%A1%E7%90%86)
 
-5.[遥控器管理](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3)
+5.[遥控器管理](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3#4-%E9%81%A5%E6%8E%A7%E5%99%A8%E7%AE%A1%E7%90%86)
 
-6.[遥控码库管理](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3)
+6.[遥控码库管理](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/SDK%E6%B5%81%E7%A8%8B%E8%AF%A6%E8%A7%A3#5-%E9%81%A5%E6%8E%A7%E7%A0%81%E5%BA%93%E7%AE%A1%E7%90%86)
+
 ## SDK更新日志
 [更新日志](https://github.com/yaokantv/YKCenterDemo-iOS/wiki/%E6%9B%B4%E6%96%B0%E6%97%A5%E5%BF%97)
 
