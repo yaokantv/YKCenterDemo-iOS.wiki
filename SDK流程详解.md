@@ -79,6 +79,7 @@ SDK 提供三种登录方式：普通用户登录、手机/邮箱（手机邮箱
 
 ### 2.2.1 普通用户登录
 通过普通注册成功的用户，可以通过普通用户登录来登录我们SDK。
+
 【示例代码】
 ```objectivec
 [[YKCenterSDK sharedInstance] login:username
@@ -90,6 +91,7 @@ SDK 提供三种登录方式：普通用户登录、手机/邮箱（手机邮箱
 ```
 ### 2.2.2 手机/邮箱登录
 通过手机/邮箱注册成功的用户，可以通过手机/邮箱登录来登录我们SDK。
+
 【示例代码】
 ```objectivec
 [[YKCenterSDK sharedInstance] login:username
@@ -100,6 +102,7 @@ SDK 提供三种登录方式：普通用户登录、手机/邮箱（手机邮箱
     // 结果回调处理
 }
 ```
+
 ### 2.2.3 匿名登录
 用户每次匿名登录时，获取到的uid是相同的。SDK使用设备UUID生成登录账号。每台设备系统都有一个独立的UUID，系统刷机或重置后将改变。因此匿名登录的用户信息有可能因无法保留而丢失。
 
@@ -159,6 +162,7 @@ SDK的设备配置接口如果超时时间还未结束，无法进行下一次�
 配置使⽤UDP广播方式，由手机端发出含有目标路由器名称和密码的广播，设备上的Wifi模块接收到广播包后自动连接目标路由器，连上路由器后发出配置成功广播，通知手机配置已完成。
 
 注意：目前仅支持 **非 5G 无线路由器** 配置。
+
 【示例代码】
 ```objectivec
 [YKCenterSDK bindYKCWithSSID:dataCommon.ssid
@@ -174,6 +178,7 @@ APP设置好委托，启动SDK后，就可以收到SDK的设备列表推送。�
 如果APP想要刷新绑定设备列表，可以调用绑定设备列表接口，同时可以指定自己关心的产品类型标识，SDK会把筛选后的设备列表返回给APP。
 
 SDK提供设备列表缓存，设备列表中的设备对象在整个APP生命周期中一直有效。缓存的设备列表会与当前最新的已发现设备同步更新。
+
 【示例代码】
 
 ```objectivec
@@ -189,8 +194,10 @@ APP得到设备列表后，给设备设置委托后，可以订阅设备。已�
 无论是手动绑定还是自动绑定，设备的remark和alias信息，都需要在设备绑定成功后再设置。
 
 解除订阅的设备，连接会被断开，不能再继续下发控制指令了。
+
 ### 3.2.1 订阅
 所有通过SDK得到的设备，都可以订阅，订阅结果通过回调返回。订阅成功的设备，要在其网络状态变为可控时才能查询状态和下发控制指令。
+
 【示例代码】
 
 ```objectivec
@@ -234,5 +241,115 @@ APP可以通过手动绑定的方式完成绑定。绑定成功的设备，需�
 ```
 
 # 4. 遥控器管理
+遥控器创建流程：
+
+选择遥控器类型->选择品牌->获取匹配数据进行遥控匹配->创建遥控器
+
+## 4.1 获取遥控器类型
+获取所有遥控器类型，比如电视机，空调，机顶盒，电风扇等。
+
+【示例代码】
+
+```objc
+__weak __typeof(self)weakSelf = self;
+[YKCenterSDK fetchRemoteDeviceTypeWithYKCId:[[YKCenterCommon sharedInstance] currentYKCId]
+                                 completion:^(NSArray<YKRemoteDeviceType *> * _Nonnull types,
+                                              NSError * _Nonnull error)
+ {
+     __strong __typeof(weakSelf)strongSelf = weakSelf;
+     strongSelf.typeList = types;
+     [strongSelf.tableView reloadData];
+ }];
+```
+
+## 4.2 获取品牌
+根据遥控器类型ID去获取该分类下的遥控器品牌列表。
+
+【示例代码】
+
+```objc
+__weak __typeof(self)weakSelf = self;
+[YKCenterSDK fetchRemoteDeviceBrandWithYKCId:[[YKCenterCommon sharedInstance] currentYKCId]
+                          remoteDeviceTypeId:self.deviceType.tid.integerValue
+                                 completion:^(NSArray<YKRemoteDeviceBrand *> * _Nonnull brands,
+                                              NSError * _Nonnull error)
+{
+     __strong __typeof(weakSelf)strongSelf = weakSelf;
+     strongSelf.brandList = brands;
+     [strongSelf.tableView reloadData];
+}];
+```
+
+## 4.3 获取匹配数据
+匹配数据是由服务端定义好的遥控器按键，方便进行快速测试匹配。
+
+【示例代码】
+```objc
+[YKCenterSDK fetchMatchRemoteDeviceWithYKCId:[[YKCenterCommon sharedInstance] currentYKCId]
+                          remoteDeviceTypeId:self.deviceType.tid.integerValue
+                         remoteDeviceBrandId:self.deviceBrand.bid
+                                  completion:^(NSArray<YKRemoteMatchDevice *> * _Nonnull mathes, NSError * _Nonnull error)
+ {
+     __strong __typeof(weakSelf)strongSelf = weakSelf;
+     strongSelf.matchList = mathes;
+     [strongSelf.tableView reloadData];
+ }];
+```
+
+## 4.4 创建遥控器
+匹配成功后，通过遥控器ID下载整套遥控码创建遥控器。
+
+【示例代码】
+```objc
+__weak __typeof(self)weakSelf = self;
+[YKCenterSDK fetchRemoteDeivceWithYKCId:[[YKCenterCommon sharedInstance] currentYKCId]
+                         remoteDeviceId:self.matchDevice.rid
+                             completion:^(YKRemoteDevice * _Nonnull remote, NSError * _Nonnull error)
+ {
+     if (error == nil) {
+
+     }
+ }];
+```
+
+## 4.5 删除遥控器
+
+【示例代码】
+```objc
+YKRemoteDevice *device = self.remotes[indexPath.row];
+if ([device remove]) {
+    NSLog(@"删除成功");
+} else {
+    NSLog(@"删除失败");
+}
+```
 
 # 5. 遥控码库管理
+
+## 5.1 发码遥控
+
+【示例代码】
+```objc
+YKRemoteDeviceKey *key = self.remote.keys[indexPath.row];
+
+[YKCenterSDK sendRemoteWithYKCId:[[YKCenterCommon sharedInstance] currentYKCId]
+                           datas:@[key]
+                      completion:^(id  _Nonnull result, NSError * _Nonnull error) {
+    // 发码结果回调
+}];
+```
+
+## 5.2 红外码学习
+调用学码方法后，遥控中心设备会进入快闪的学习模式，在超时自动退出之前学到码会通过回调 block 返回学习到的码，如果失败则为空。
+
+【示例代码】
+```objc
+- (IBAction)learnCode:(id)sender {
+    __weak __typeof(self)weakSelf = self;
+    [YKCenterSDK learnCodeWithYKCId:[[YKCenterCommon sharedInstance] currentYKCId]
+                         completion:^(BOOL result, NSString * _Nullable code)
+     {
+         NSLog(@"result:%ld, code:%@", (long)result, code);
+     }];
+}
+```
