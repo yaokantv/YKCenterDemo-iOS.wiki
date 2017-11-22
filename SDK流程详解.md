@@ -353,3 +353,50 @@ YKRemoteDeviceKey *key = self.remote.keys[indexPath.row];
      }];
 }
 ```
+
+## 5.3 退出学习
+发送此命令后，小苹果会马上退出学习状态（LED灯退出快闪状态）。
+
+【示例代码】
+```objc
+[YKCenterSDK stopLearnCode:[[YKCenterCommon sharedInstance] currentYKCId]];
+```
+
+## 5.4 数据透传（小苹果2代）
+### 数据发送
+数据长度不能大于844。
+
+【示例代码】
+```objc
+- (IBAction)sendTrunk:(id)sender {
+    [YKCenterSDK sendTrunkWithYKCId:[[YKCenterCommon sharedInstance] currentYKCId]
+                               data:[self.inputField.text dataUsingEncoding:NSUTF8StringEncoding]
+                         completion:^(id  _Nonnull result, NSError * _Nonnull error)
+     {
+         NSLog(@"result:%@, error:%@", result, error);
+     }];
+}
+```
+
+### 数据接收
+在接收数据之前需要设置一个接收数据的回调接口。
+
+【示例代码】
+```objc
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    
+    __weak __typeof(self)weakSelf = self;
+    [YKCenterSDK registerReceiveTrunkDataHandler:^(NSData * _Nonnull trunkData) {
+        [weakSelf updateTextViewWithData:trunkData];
+    }];
+}
+
+- (void)viewDidDisappear:(BOOL)animated {
+    [super viewDidDisappear:animated];
+    
+    // unregister
+    [YKCenterSDK registerReceiveTrunkDataHandler:nil];
+}
+
+```
