@@ -155,6 +155,7 @@ SDK 提供三种登录方式：普通用户登录、手机/邮箱（手机邮箱
 
 在开始配置前，设备要先进入配置模式，然后APP调用配置接口发送要配置的路由器ssid和密码。设备配置成功后，SDK给APP返回已配置成功的设备mac地址和产品类型标识，便于APP做下一步的操作。如果设备是重置后进入的配置模式，如果配置成功时设备还来不及从云端获取到DID，则APP得到的DID为空。
 
+## 3.1 配置入网方式一
 SDK的设备配置接口如果超时时间还未结束，无法进行下一次配置。此外，因为设备配置成功的广播包只有APP连到同一路由上才能收取，因此这个超时时间应该预留出APP连接路由器的时间。
 
 需要注意的是，如果配置上线的设备不是APP要获取的产品类型，该设备就不会出现在设备列表中。
@@ -162,6 +163,8 @@ SDK的设备配置接口如果超时时间还未结束，无法进行下一次�
 配置使⽤UDP广播方式，由手机端发出含有目标路由器名称和密码的广播，设备上的Wifi模块接收到广播包后自动连接目标路由器，连上路由器后发出配置成功广播，通知手机配置已完成。
 
 注意：目前仅支持 **非 5G 无线路由器** 配置。
+
+长按设备的复位键 `5秒` 进入 SmartConfig 配置模式。
 
 【示例代码】
 ```objectivec
@@ -172,7 +175,29 @@ SDK的设备配置接口如果超时时间还未结束，无法进行下一次�
     // 结果回调处理
 }
 ```
-## 3.1 遥控中心设备发现
+
+## 3.2 配置入网方式二，SoftAP 配网
+由于目前各个Wi-Fi模块厂商的 Smart Config 协议均未完全成熟，也不支持5G路由器信号。我们在提供了 AirLink 配置模式的同时也支持 SoftAP 模式配置设备接入路由器。
+
+设备进入 SoftAP 模式后，会产生一个 Wi-Fi 热点。手机连上此热点后，将要配置的SSID和密码发给设备。设备上的Wi-Fi模块接收到 SoftAP 配置包后自动连接目标路由器，与 Airlink 一样，连上路由器后发出配置成功广播，通知手机配置已完成。
+
+使用机智云提供的模组固件，设备产生的Wifi热点以 `XPG-GAgent-` 开头，密码为 `123456789`。
+
+【示例代码】
+```objectivec
+[YKCenterSDK configSoftAPWithSSID:ssid
+                             password:key
+                           completion:^(NSError * _Nullable error, NSString * _Nullable deviceMac)
+     {
+       if(result.code == GIZ_SDK_SUCCESS) {
+           // 配置成功
+       } else {
+           // 配置失败
+       }
+     }];
+```
+
+## 3.3 遥控中心设备发现
 APP设置好委托，启动SDK后，就可以收到SDK的设备列表推送。每次局域网设备或者用户绑定设备发生变化时，SDK都会主动上报最新的设备列表。设备断电再上电、有新设备上线等都会触发设备列表发生变化。用户登录后，SDK会主动把用户已绑定的设备列表上报给APP，绑定设备在不同的手机上登录帐号都可获取到。
 
 如果APP想要刷新绑定设备列表，可以调用绑定设备列表接口，同时可以指定自己关心的产品类型标识，SDK会把筛选后的设备列表返回给APP。
@@ -186,7 +211,7 @@ SDK提供设备列表缓存，设备列表中的设备对象在整个APP生命�
 }
 ```
 
-## 3.2 订阅和绑定
+## 3.4 订阅和绑定
 APP得到设备列表后，给设备设置委托后，可以订阅设备。已订阅的设备将被自动绑定和自动登录，设备登录成功后会主动上报最新状态。
 
 自动绑定仅限于局域网设备。对于无法在局域网内发现的设备，APP可以通过手动绑定的方式完成绑定。绑定成功的设备，需要订阅后才能使用。
@@ -195,7 +220,7 @@ APP得到设备列表后，给设备设置委托后，可以订阅设备。已�
 
 解除订阅的设备，连接会被断开，不能再继续下发控制指令了。
 
-### 3.2.1 订阅
+### 3.4.1 订阅
 所有通过SDK得到的设备，都可以订阅，订阅结果通过回调返回。订阅成功的设备，要在其网络状态变为可控时才能查询状态和下发控制指令。
 
 【示例代码】
@@ -209,7 +234,7 @@ APP得到设备列表后，给设备设置委托后，可以订阅设备。已�
         }
     }];
 ```
-# 3.2.2 绑定
+# 3.4.2 绑定
 APP可以通过手动绑定的方式完成绑定。绑定成功的设备，需要订阅后才能使用。
 
 【示例代码】
@@ -229,7 +254,7 @@ APP可以通过手动绑定的方式完成绑定。绑定成功的设备，需�
 }];
 ```
 
-## 3.3 解绑
+## 3.5 解绑
 已绑定的设备可以解绑，解绑需要APP调用接口完成操作，SDK不支持自动解绑。对于已订阅的设备，解绑成功时会被解除订阅，同时断开设备连接，设备状态也不会再主动上报了。设备解绑后，APP刷新绑定设备列表时就得不到该设备了。
 
 【示例代码】
@@ -385,7 +410,7 @@ YKRemoteDeviceKey *key = self.remote.keys[indexPath.row];
 ```objc
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
-    
+
     __weak __typeof(self)weakSelf = self;
     [YKCenterSDK registerReceiveTrunkDataHandler:^(NSData * _Nonnull trunkData) {
         [weakSelf updateTextViewWithData:trunkData];
@@ -394,7 +419,7 @@ YKRemoteDeviceKey *key = self.remote.keys[indexPath.row];
 
 - (void)viewDidDisappear:(BOOL)animated {
     [super viewDidDisappear:animated];
-    
+
     // unregister
     [YKCenterSDK registerReceiveTrunkDataHandler:nil];
 }
